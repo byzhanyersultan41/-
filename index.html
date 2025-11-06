@@ -1,0 +1,273 @@
+
+
+
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yers Airlines — авиабилеты</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --accent: #5b6cf0;
+      --accent2: #8f3ef8;
+      --bg: #f4f6fa;
+      --text: #0f172a;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header, footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin: 0;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: opacity 0.3s;
+    }
+
+    nav a:hover { opacity: 0.8; }
+
+    .container { max-width: 64rem; margin: auto; padding: 1.5rem; }
+
+    .hero {
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: #fff;
+      border-radius: 1rem;
+      box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .hero h2 { margin-top: 0; }
+
+    .search {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      justify-content: center;
+    }
+
+    input, select, button {
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    button:hover { background: var(--accent2); }
+
+    /* Accordion */
+    .accordion-wrap {
+      margin: 2rem 0;
+      display: flex;
+      height: 14rem;
+      overflow: hidden;
+      border-radius: 1rem;
+      box-shadow: 0 0.25rem 1rem rgba(0,0,0,0.05);
+    }
+
+    .acc-item {
+      flex: 1;
+      position: relative;
+      background: #fff;
+      cursor: pointer;
+      transition: flex 0.4s ease;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .acc-item.active { flex: 3; background: linear-gradient(135deg,#fff,#eef1ff); }
+
+    .acc-item .label {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .acc-item .content {
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* Video player */
+    .video-wrap {
+      background: #000;
+      border-radius: 1rem;
+      overflow: hidden;
+      max-width: 900px;
+      margin: 2rem auto;
+    }
+
+    .video-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .progress { flex: 1; height: 6px; background: rgba(255,255,255,0.2); cursor: pointer; border-radius: 3px; }
+    .progress .bar { height:100%; width:0%; background:#fff; border-radius:3px; }
+
+    #map { height: 320px; border-radius: 1rem; margin-top: 1.5rem; }
+
+    .reviews {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem,1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .review {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.05);
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 600px) {
+      .search { flex-direction: column; }
+      .acc-item.active { flex: 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Yers Airlines</h1>
+    <nav>
+      <ul>
+        <li><a href="#">Главная</a></li>
+        <li><a href="#routes">Маршруты</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="container">
+    <section class="hero">
+      <h2>Поиск авиабилетов</h2>
+      <div class="search">
+        <input placeholder="Откуда" value="Астана">
+        <input placeholder="Куда" value="Дубай">
+        <input type="date">
+        <button id="findBtn">Найти</button>
+      </div>
+    </section>
+
+    <section class="accordion-wrap" id="accordion">
+      <div class="acc-item active"><div class="label">A</div><div class="content"><h4>Астана → Дубай</h4><p>09:00 — 13:00 · без пересадок · ₸ 58 000</p></div></div>
+      <div class="acc-item"><div class="label">B</div><div class="content"><h4>Астана → Москва</h4><p>06:20 — 12:00 · 1 пересадка · ₸ 34 000</p></div></div>
+      <div class="acc-item"><div class="label">C</div><div class="content"><h4>Астана → Стамбул</h4><p>07:30 — 11:40 · без пересадок · ₸ 49 000</p></div></div>
+      <div class="acc-item"><div class="label">D</div><div class="content"><h4>Астана → Париж</h4><p>05:50 — 14:20 · 1 пересадка · ₸ 71 000</p></div></div>
+    </section>
+
+    <section class="video-wrap">
+      <video id="demoVideo" width="100%" preload="metadata" controls>
+        <source id="randomSource" type="video/mp4">
+        Ваш браузер не поддерживает видео.
+      </video>
+    </section>
+
+    <section id="mapSection">
+      <h3>Карта</h3>
+      <div id="map"></div>
+    </section>
+
+    <section id="reviews">
+      <h3>Отзывы</h3>
+      <div class="reviews">
+        <div class="review"><strong>Алия</strong><br>Очень быстро нашла нужный рейс! ⭐⭐⭐⭐⭐</div>
+        <div class="review"><strong>Ержан</strong><br>Хороший интерфейс и поддержка! ⭐⭐⭐⭐</div>
+        <div class="review"><strong>Мария</strong><br>Рекомендую всем, удобно! ⭐⭐⭐⭐⭐</div>
+      </div>
+    </section>
+
+    <footer>
+      <small>© Yers Airlines, 2025</small>
+      <div>Telegram · Instagram</div>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    /* ====== Accordion ====== */
+    document.querySelectorAll('.acc-item').forEach(item=>{
+      item.addEventListener('click',()=>{
+        document.querySelectorAll('.acc-item').forEach(i=>i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+
+    /* ====== Random Video ====== */
+    (function(){
+      const videos = [
+        "https://www.w3schools.com/html/mov_bbb.mp4",
+        "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "https://media.w3.org/2010/05/sintel/trailer.mp4"
+      ];
+      const random = videos[Math.floor(Math.random()*videos.length)];
+      document.getElementById('randomSource').src = random;
+      document.getElementById('demoVideo').load();
+    })();
+
+    /* ====== Leaflet Map ====== */
+    (function(){
+      const map = L.map('map', { scrollWheelZoom:false }).setView([51.1694, 71.4491], 6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+      const icon = L.divIcon({ className: 'custom-marker', html: '<div style="width:18px;height:18px;border-radius:50%;background:var(--accent);border:2px solid #fff;"></div>', iconSize:[18,18], iconAnchor:[9,9] });
+      L.marker([51.1694, 71.4491], { icon }).addTo(map).bindPopup('Астана — главный хаб Yers Airlines');
+    })();
+  </script>
+</body>
+</html>
